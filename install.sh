@@ -353,6 +353,16 @@ omp|.config/omp/agents|$HOME/.omp/agent/agents
 omp|.config/omp/commands|$HOME/.omp/agent/commands
 tmux|.tmux.conf|$HOME/.tmux.conf
 EOF
+  # One entry per shared Claude Code skill: every folder in
+  # .config/claude/skills that has a SKILL.md is linked on its own to
+  # ~/.claude/skills/<name>, so a new skill needs no line here and skills that
+  # exist only on one machine stay where they are.
+  local skill
+  for skill in "$REPO_DIR"/.config/claude/skills/*/SKILL.md; do
+    [ -f "$skill" ] || continue
+    skill="$(basename "$(dirname "$skill")")"
+    echo "claude|.config/claude/skills/$skill|$HOME/.claude/skills/$skill"
+  done
 }
 
 # Link every entry of one group. Returns 1 if the group has nothing in it.

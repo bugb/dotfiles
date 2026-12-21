@@ -38,6 +38,29 @@ Add a shared rule as a new `.md` file in `rules/`. Put a rule for one machine
 only as a plain file in `~/.claude/rules/` on that machine, or in its
 `~/.claude/CLAUDE.md`. Neither of those is tracked.
 
+## Shared skills
+
+`skills/` holds Claude Code skills that every machine gets. A skill is one
+folder with a `SKILL.md`: frontmatter with `name` and `description`, then the
+instructions. Claude Code reads the description at session start and loads the
+rest only when a request matches it, or when you run `/<name>`. Unlike a rule,
+a skill costs nothing in sessions that do not use it.
+
+`install.sh` links each skill folder on its own to `~/.claude/skills/<name>`, so
+skills that exist only on one machine stay in `~/.claude/skills` next to them.
+To add a shared skill, create `skills/<name>/SKILL.md` and push. The next
+`sync.sh` run on each machine links it; no manifest line is needed.
+
+`SKILL.md` follows the open Agent Skills format, so other agents that read it
+can use the same folders.
+
+| Skill | What it does |
+| --- | --- |
+| [`english-coach`](skills/english-coach/SKILL.md) | Opens each reply with grammar fixes and tone rewrites of your message, then does the task |
+
+Use a rule when something must apply to every reply, and a skill when it
+applies only to some work or when you want to switch it on yourself.
+
 ## What it shows
 
 | Segment | Notes |

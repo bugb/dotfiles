@@ -63,6 +63,10 @@ group|path-in-repo|path-in-HOME
 then `./install.sh --link-<group>`. Nothing else knows about the list, so there
 is no second place to update.
 
+Claude Code skills are the one exception: `manifest()` adds an entry for each
+folder in `.config/claude/skills/` that has a `SKILL.md`, so a new skill is
+linked by the next sync without editing the list.
+
 ## 2. Shell config: three layers
 
 `.zshrc` is the one file that mixes content which *must* be shared with content
