@@ -212,17 +212,53 @@ def live_cwd(data):
     return payload_cwd
 
 
+def ensure_hook(hooks, event, command, timeout, marker=None):
+    """Add one command hook under `event` unless it is already there.
+
+    marker=None: present means an entry with no matcher (or "" or "*", which
+    cover every trigger) that holds a hook whose command is exactly `command`.
+    A hook with a matcher such as "manual", or a different command that only
+    shares a file name, does not count.
+    marker=str: present means any hook command that contains the marker.
+
+    Entries of an unfamiliar shape are skipped and kept as they are.
+    """
+    entries = hooks.setdefault(event, [])
+    if not isinstance(entries, list):
+        return
+
+    def present(entry):
+        if not isinstance(entry, dict) or not isinstance(entry.get("hooks"), list):
+            return False
+        if marker is None and entry.get("matcher") not in (None, "", "*"):
+            return False
+        for h in entry["hooks"]:
+            cmd = h.get("command") if isinstance(h, dict) else None
+            if not isinstance(cmd, str):
+                continue
+            if (marker in cmd) if marker is not None else (cmd == command):
+                return True
+        return False
+
+    if not any(present(entry) for entry in entries):
+        entries.append({"hooks": [{"type": "command", "command": command, "timeout": timeout}]})
+
+
 def install_settings():
     """Wire this script into ~/.claude/settings.json. Idempotent.
 
     settings.json cannot simply be symlinked out of the repo: it also holds
-    machine-local preferences and anything Claude Code writes itself. So the two
-    keys this status line needs are merged in, leaving everything else alone.
+    machine-local preferences and anything Claude Code writes itself. So the
+    keys this status line needs (statusLine, the CwdChanged hook) and the
+    PreCompact hook are merged in, leaving everything else alone.
     """
     settings_path = Path.home() / ".claude" / "settings.json"
     script = "$HOME/.claude/statusline.py"
     status_cmd = f'python3 "{script}"'
     hook_cmd = f'python3 "{script}" --record-cwd 2>/dev/null || true'
+    # PreCompact hook: the script is linked to ~/.claude/hooks/ by install.sh.
+    # "|| true" keeps a failure from ever blocking compaction.
+    compact_cmd = 'sh "$HOME/.claude/hooks/precompact.sh" || true'
 
     try:
         settings_path.parent.mkdir(parents=True, exist_ok=True)
@@ -243,22 +279,11 @@ def install_settings():
         "refreshInterval": 60,
     }
 
-    # Append the cwd hook only if an equivalent one is not already present.
+    # Append each hook only if an equivalent one is not already present.
     hooks = data.setdefault("hooks", {})
     if isinstance(hooks, dict):
-        entries = hooks.setdefault("CwdChanged", [])
-        if isinstance(entries, list):
-            already = any(
-                "--record-cwd" in (h.get("command") or "")
-                for entry in entries
-                if isinstance(entry, dict)
-                for h in (entry.get("hooks") or [])
-                if isinstance(h, dict)
-            )
-            if not already:
-                entries.append(
-                    {"hooks": [{"type": "command", "command": hook_cmd, "timeout": 5}]}
-                )
+        ensure_hook(hooks, "CwdChanged", hook_cmd, 5, marker="--record-cwd")
+        ensure_hook(hooks, "PreCompact", compact_cmd, 10)
 
     if json.dumps(data, sort_keys=True) == before:
         print(f"settings already wired: {settings_path}")
@@ -276,7 +301,7 @@ def install_settings():
     tmp = settings_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, indent=2) + "\n")
     tmp.replace(settings_path)
-    print(f"wired status line into {settings_path}")
+    print(f"wired status line and hooks into {settings_path}")
     return 0
 
 

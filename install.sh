@@ -346,6 +346,7 @@ manifest() {
   cat <<EOF
 nvim|.config/nvim|$HOME/.config/nvim
 claude|.config/claude/statusline.py|$HOME/.claude/statusline.py
+claude|.config/claude/hooks/precompact.sh|$HOME/.claude/hooks/precompact.sh
 claude|.config/claude/rules|$HOME/.claude/rules/shared
 shell|.zshrc|$HOME/.zshrc
 shell|.aliases|$HOME/.aliases
@@ -589,7 +590,8 @@ link_git() {
 }
 
 # The status line is two halves: the script (a symlink, like everything else)
-# and two keys inside ~/.claude/settings.json. That file also holds machine-local
+# and keys inside ~/.claude/settings.json (the status line, a cwd hook and the
+# PreCompact hook, whose script is linked to ~/.claude/hooks/). That file also holds machine-local
 # preferences and anything Claude Code writes itself, so it is merged rather than
 # linked. The merge is idempotent and backs up whatever was there.
 setup_claude() {
@@ -609,7 +611,7 @@ setup_claude() {
   python3 "$script" --install-settings 2>&1 | sed 's/^/     /' || \
     warn "could not write the Claude Code settings"
 
-  ok "status line ready — restart Claude Code, or open /hooks, to load it"
+  ok "status line and compact hook ready — restart Claude Code, or open /hooks, to load them"
 }
 
 link_kitty() {
