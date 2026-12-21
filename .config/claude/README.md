@@ -47,6 +47,39 @@ there yet. `./install.sh --link-agents` replaces an `AGENTS.md` that is already
 there, and keeps the old file as a backup. Keep that file free of words that
 only Claude Code understands.
 
+### Task routing at a glance
+
+The rule file has no diagram, because every agent session loads it and a
+diagram costs tokens there. This one is for people.
+
+```mermaid
+flowchart LR
+  T([code task]) --> O["Claude Code on Opus<br/>main orchestrator<br/>picks the tier"]
+
+  subgraph TRIVIAL["TRIVIAL: small, obvious fix"]
+    direction TB
+    A1["Sonnet makes the change"] --> A2["tests and lint"] --> A3([push and merge])
+  end
+
+  subgraph STANDARD["STANDARD: everything else"]
+    direction TB
+    B1["Sonnet, effort high<br/>writes the change"] --> B2["1 reviewer, other vendor<br/>Codex or agy"] --> B3([push and merge])
+  end
+
+  subgraph HARD["HARD: money, auth, data, prod, publishing"]
+    direction TB
+    C1["Opus writes the plan"] --> C2["Sonnet, effort high<br/>writes the PR"] --> C3["review rounds<br/>agy, Codex, Opus"] --> C4["final gate<br/>2 strong approvals<br/>on the same head<br/>at least 1 not Claude"] --> C5([push, merge and deploy])
+  end
+
+  O --> TRIVIAL
+  O --> STANDARD
+  O --> HARD
+  TRIVIAL -. "tests fail<br/>after one fix" .-> STANDARD
+  STANDARD -. "CHANGES_REQUIRED<br/>twice" .-> HARD
+```
+
+Solid arrows are the normal path. Dotted arrows move a task up one tier.
+
 Add a shared rule as a new `.md` file in `rules/`. Put a rule for one machine
 only as a plain file in `~/.claude/rules/` on that machine, or in its
 `~/.claude/CLAUDE.md`. Neither of those is tracked.
