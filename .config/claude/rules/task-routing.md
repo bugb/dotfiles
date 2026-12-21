@@ -7,6 +7,7 @@ Applies to code changes. Give each task the smallest flow that is safe for it.
 
 ## Your role
 
+- **Main orchestrator:** a Claude Code session on Opus. Start code tasks there. It picks the tier, gives the code to a Sonnet agent, and calls Codex and agy for review.
 - **The operator gave you the task:** you are the driver. Pick the tier, then follow it.
 - **Another agent called you to review:** review only. Static read, no edits. Return APPROVE or CHANGES_REQUIRED. Each finding names `file:line`, what breaks, and the fix.
 - **Coder:** Claude Code writes all code, for now. A Codex or agy driver does not write the code itself. It gives the work to the Claude Code CLI (`claude -p`), then reviews the result.
@@ -80,4 +81,3 @@ The operator reads this log to adjust the tiers and to choose which agent gets w
 - agy: use Neon only, no other agy model. From a tool shell (no SSH env) agy fails with "authentication required": prefix `SSH_CONNECTION="127.0.0.1 1 127.0.0.1 22"` so it uses the saved file token.
 - A reviewer that fails (credits, auth, error in its log): switch to another pool member at once and say so. Watch the reviewer's log for errors, not only for its output file.
 - When a model family ships a newer release, move to it and name the model in the report.
-- omp: `/plan` and `/ship` are the hard-tier path. See `.config/omp/ARCHITECTURE.md` in the dotfiles repo.

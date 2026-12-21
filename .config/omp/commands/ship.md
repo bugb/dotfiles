@@ -1,14 +1,9 @@
 ---
-description: Hard tier and long-running work: plan, parallel implement, review each slice as it lands, prove it, then ship
+description: Long-running work: plan, parallel implement, review each slice as it lands, prove it, then ship
 ---
 
 Run $ARGUMENTS as a long task. You are the driver: you plan, you decide, you
 integrate. Subagents do the typing. You do not hand the plan to an agent.
-
-This is the hard-tier path of the shared task-routing guide
-(`.config/claude/rules/task-routing.md` in the dotfiles repo). Pick the tier
-first. A trivial task is one `implementer` run plus the tests. A standard task
-is one `implementer` run plus one `sol-high-review`. Neither needs this command.
 
 ## 1. Own the decomposition
 

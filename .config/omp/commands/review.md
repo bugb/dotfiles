@@ -2,15 +2,7 @@
 description: Have codex review the current change (uncommitted diff, or $ARGUMENTS)
 ---
 
-Dispatch a review agent over the work in progress. Pick it by the tier of the
-task (tiers: the shared task-routing guide, `.config/claude/rules/task-routing.md`
-in the dotfiles repo):
-
-- **Standard:** `sol-high-review`. If it recommends escalation, move the task
-  to the hard tier and dispatch `astra-high-review`.
-- **Hard:** `astra-high-review`.
-- **Trivial:** no review agent. Run the tests and the lint that cover the
-  change, and stop.
+Dispatch the `astra-high-review` agent over the work in progress.
 
 Scope, in order of preference:
 
@@ -37,7 +29,7 @@ Then act on the result:
 - `APPROVE` with no findings → report it and continue.
 - `CHANGES_REQUIRED` → send every finding to `implementer` (with the Claude
   `session_id` of the slice that produced the code, so the same session fixes
-  it), then dispatch a fresh review agent of the same tier
+  it), then dispatch a fresh `astra-high-review`
   on the fixed state. Repeat until it approves. Do not argue with a finding you
   have not first verified in the code; if it is genuinely wrong, say why with
   evidence and move on.
