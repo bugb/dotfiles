@@ -19,13 +19,68 @@ Then **restart Claude Code, or open `/hooks` once**, so the new configuration
 loads. Until then the directory stays pinned to wherever the session started —
 see "following `cd`" below.
 
-`--install-settings` merges two keys into `~/.claude/settings.json` and leaves
+`--install-settings` merges the status line key, a `CwdChanged` hook and the
+`PreCompact` hook (see below) into `~/.claude/settings.json` and leaves
 everything else untouched. It backs the previous file up and is safe to re-run.
 That file is merged rather than symlinked because it also holds machine-local
 preferences and anything Claude Code writes to it itself.
 
 Requirements: `python3` (standard library only), `git`, and `curl` for the
 weather. Nothing else.
+
+## Compaction hook
+
+`hooks/precompact.sh` is a `PreCompact` hook. Claude Code runs it before every
+compaction, by hand (`/compact`) or by itself (auto). The text it prints becomes
+extra instructions for the summary. It asks the summary to keep:
+
+1. the user's current goal and latest decisions
+2. every open PR, branch and commit SHA, with its review state
+3. live systems changed, armed or deployed, each with its rollback
+4. running background agents and processes: purpose, id or pid, output file
+5. questions waiting on the user, and what is blocked on them
+6. rules and limits the user set
+7. exact paths, commands and numbers already established
+
+and to drop raw tool output and narration.
+
+**Per-project extras.** If `$CLAUDE_PROJECT_DIR/.claude/compact-focus.md`
+exists, the hook adds its text after the list. Use it for facts only that
+project needs, such as the names of the live services. The whole output is cut
+at 4 KB.
+
+The script always exits 0. Exit code 2 would block compaction, so the hook
+never uses it.
+
+**Install.** `../../install.sh` links the script to
+`~/.claude/hooks/precompact.sh` and adds this entry to
+`~/.claude/settings.json` (`--install-settings` is safe to re-run, and does not
+add the hook twice):
+
+```json
+"PreCompact": [{"hooks": [{"type": "command",
+  "command": "sh \"$HOME/.claude/hooks/precompact.sh\" || true", "timeout": 10}]}]
+```
+
+By hand:
+
+```bash
+mkdir -p ~/.claude/hooks
+ln -sfn "$PWD/.config/claude/hooks/precompact.sh" ~/.claude/hooks/precompact.sh
+python3 ~/.claude/statusline.py --install-settings
+```
+
+Then restart Claude Code, or open `/hooks` once.
+
+**Compaction advice for long sessions.**
+
+- Keep auto-compact on, with the default `auto` window (about 400K tokens on a
+  1M-context Opus). Do not set `DISABLE_AUTO_COMPACT` or
+  `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`.
+- At a task boundary, when no agent is mid-run, run `/compact <focus>` by hand.
+  The focus text guides the summary, together with this hook's text.
+- Do not press Esc while compaction runs. An interrupt once stopped the running
+  background agents.
 
 ## Shared rules
 

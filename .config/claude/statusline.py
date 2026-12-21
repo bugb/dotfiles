@@ -212,17 +212,37 @@ def live_cwd(data):
     return payload_cwd
 
 
+def ensure_hook(hooks, event, marker, command, timeout):
+    """Add one command hook under `event` unless one containing `marker` exists."""
+    entries = hooks.setdefault(event, [])
+    if not isinstance(entries, list):
+        return
+    already = any(
+        marker in (h.get("command") or "")
+        for entry in entries
+        if isinstance(entry, dict)
+        for h in (entry.get("hooks") or [])
+        if isinstance(h, dict)
+    )
+    if not already:
+        entries.append({"hooks": [{"type": "command", "command": command, "timeout": timeout}]})
+
+
 def install_settings():
     """Wire this script into ~/.claude/settings.json. Idempotent.
 
     settings.json cannot simply be symlinked out of the repo: it also holds
-    machine-local preferences and anything Claude Code writes itself. So the two
-    keys this status line needs are merged in, leaving everything else alone.
+    machine-local preferences and anything Claude Code writes itself. So the
+    keys this status line needs (statusLine, the CwdChanged hook) and the
+    PreCompact hook are merged in, leaving everything else alone.
     """
     settings_path = Path.home() / ".claude" / "settings.json"
     script = "$HOME/.claude/statusline.py"
     status_cmd = f'python3 "{script}"'
     hook_cmd = f'python3 "{script}" --record-cwd 2>/dev/null || true'
+    # PreCompact hook: the script is linked to ~/.claude/hooks/ by install.sh.
+    # "|| true" keeps a failure from ever blocking compaction.
+    compact_cmd = 'sh "$HOME/.claude/hooks/precompact.sh" || true'
 
     try:
         settings_path.parent.mkdir(parents=True, exist_ok=True)
@@ -243,22 +263,11 @@ def install_settings():
         "refreshInterval": 60,
     }
 
-    # Append the cwd hook only if an equivalent one is not already present.
+    # Append each hook only if an equivalent one is not already present.
     hooks = data.setdefault("hooks", {})
     if isinstance(hooks, dict):
-        entries = hooks.setdefault("CwdChanged", [])
-        if isinstance(entries, list):
-            already = any(
-                "--record-cwd" in (h.get("command") or "")
-                for entry in entries
-                if isinstance(entry, dict)
-                for h in (entry.get("hooks") or [])
-                if isinstance(h, dict)
-            )
-            if not already:
-                entries.append(
-                    {"hooks": [{"type": "command", "command": hook_cmd, "timeout": 5}]}
-                )
+        ensure_hook(hooks, "CwdChanged", "--record-cwd", hook_cmd, 5)
+        ensure_hook(hooks, "PreCompact", "precompact.sh", compact_cmd, 10)
 
     if json.dumps(data, sort_keys=True) == before:
         print(f"settings already wired: {settings_path}")
@@ -276,7 +285,7 @@ def install_settings():
     tmp = settings_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, indent=2) + "\n")
     tmp.replace(settings_path)
-    print(f"wired status line into {settings_path}")
+    print(f"wired status line and hooks into {settings_path}")
     return 0
 
 
