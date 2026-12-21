@@ -15,16 +15,16 @@
 
 MAX_BYTES=4096
 
-# The hook gets a JSON payload on stdin (trigger, session_id, ...). The text
-# below is the same for every trigger, so the payload is not needed.
-cat >/dev/null 2>&1 || true
+# Claude Code sends a JSON payload on stdin (trigger, session_id, ...). The text
+# below is the same for every trigger, so stdin is not read: a read would wait
+# for EOF and could hang if the pipe stays open.
 
 base='When you summarize, keep: (1) the user'"'"'s current goal and latest decisions, short quotes where possible; (2) every open PR, branch and commit SHA with its review state; (3) live systems changed, armed or deployed, each with its rollback; (4) running background agents and processes: purpose, id or pid, output file; (5) questions waiting on the user and what is blocked on them; (6) rules and limits the user set; (7) exact paths, commands and numbers already established. Drop raw tool output and narration.'
 
 out=$base
 focus="${CLAUDE_PROJECT_DIR:-$PWD}/.claude/compact-focus.md"
 if [ -f "$focus" ] && [ -r "$focus" ]; then
-  extra=$(cat "$focus" 2>/dev/null) || extra=
+  extra=$(head -c "$MAX_BYTES" "$focus" 2>/dev/null) || extra=
   if [ -n "$extra" ]; then
     out=$(printf '%s\n\nProject focus:\n%s' "$base" "$extra")
   fi

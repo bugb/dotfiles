@@ -212,19 +212,35 @@ def live_cwd(data):
     return payload_cwd
 
 
-def ensure_hook(hooks, event, marker, command, timeout):
-    """Add one command hook under `event` unless one containing `marker` exists."""
+def ensure_hook(hooks, event, command, timeout, marker=None):
+    """Add one command hook under `event` unless it is already there.
+
+    marker=None: present means an entry with no matcher (or "" or "*", which
+    cover every trigger) that holds a hook whose command is exactly `command`.
+    A hook with a matcher such as "manual", or a different command that only
+    shares a file name, does not count.
+    marker=str: present means any hook command that contains the marker.
+
+    Entries of an unfamiliar shape are skipped and kept as they are.
+    """
     entries = hooks.setdefault(event, [])
     if not isinstance(entries, list):
         return
-    already = any(
-        marker in (h.get("command") or "")
-        for entry in entries
-        if isinstance(entry, dict)
-        for h in (entry.get("hooks") or [])
-        if isinstance(h, dict)
-    )
-    if not already:
+
+    def present(entry):
+        if not isinstance(entry, dict) or not isinstance(entry.get("hooks"), list):
+            return False
+        if marker is None and entry.get("matcher") not in (None, "", "*"):
+            return False
+        for h in entry["hooks"]:
+            cmd = h.get("command") if isinstance(h, dict) else None
+            if not isinstance(cmd, str):
+                continue
+            if (marker in cmd) if marker is not None else (cmd == command):
+                return True
+        return False
+
+    if not any(present(entry) for entry in entries):
         entries.append({"hooks": [{"type": "command", "command": command, "timeout": timeout}]})
 
 
@@ -266,8 +282,8 @@ def install_settings():
     # Append each hook only if an equivalent one is not already present.
     hooks = data.setdefault("hooks", {})
     if isinstance(hooks, dict):
-        ensure_hook(hooks, "CwdChanged", "--record-cwd", hook_cmd, 5)
-        ensure_hook(hooks, "PreCompact", "precompact.sh", compact_cmd, 10)
+        ensure_hook(hooks, "CwdChanged", hook_cmd, 5, marker="--record-cwd")
+        ensure_hook(hooks, "PreCompact", compact_cmd, 10)
 
     if json.dumps(data, sort_keys=True) == before:
         print(f"settings already wired: {settings_path}")
