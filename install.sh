@@ -24,6 +24,7 @@ LINK_KITTY=0
 LINK_I3=0
 LINK_OMP=0
 LINK_TMUX=0
+LINK_AGENTS=0
 STATUS_ONLY=0
 RELINK_ONLY=0
 ASSUME_YES=0
@@ -68,6 +69,11 @@ Options:
       --relink       Only link new manifest entries of groups this machine
                      already uses. Never moves or replaces a file. sync.sh
                      runs this after each pull.
+      --link-agents  Also link the shared task-routing guide as the global
+                     AGENTS.md of Codex (~/.codex) and agy (~/.gemini), for
+                     each of the two that is set up on this machine. Claude
+                     Code already loads it from the shared rules. --relink
+                     does the same when no AGENTS.md is there yet.
       --no-deps      Skip package installation, only link and bootstrap.
       --with-lsp     Also install the language servers the config looks for
                      (pylsp, typescript-language-server, gopls).
@@ -108,9 +114,10 @@ while [ $# -gt 0 ]; do
     --link-i3)     LINK_I3=1 ;;
     --link-omp)    LINK_OMP=1 ;;
     --link-tmux)   LINK_TMUX=1 ;;
+    --link-agents) LINK_AGENTS=1 ;;
     -s|--status)   STATUS_ONLY=1 ;;
     --relink)      RELINK_ONLY=1 ;;
-    --all)         WITH_LSP=1; LINK_SHELL=1; LINK_GIT=1; LINK_KITTY=1; LINK_I3=1; LINK_OMP=1; LINK_TMUX=1 ;;
+    --all)         WITH_LSP=1; LINK_SHELL=1; LINK_GIT=1; LINK_KITTY=1; LINK_I3=1; LINK_OMP=1; LINK_TMUX=1; LINK_AGENTS=1 ;;
     -y|--yes)      ASSUME_YES=1 ;;
     -h|--help)     usage; exit 0 ;;
     *)             err "unknown option: $1"; echo; usage; exit 2 ;;
@@ -352,6 +359,8 @@ omp|.config/omp/max.yml|$HOME/.omp/agent/max.yml
 omp|.config/omp/agents|$HOME/.omp/agent/agents
 omp|.config/omp/commands|$HOME/.omp/agent/commands
 tmux|.tmux.conf|$HOME/.tmux.conf
+agents|.config/claude/rules/task-routing.md|$HOME/.codex/AGENTS.md
+agents|.config/claude/rules/task-routing.md|$HOME/.gemini/AGENTS.md
 EOF
   # One entry per shared Claude Code skill: every folder in
   # .config/claude/skills that has a SKILL.md is linked on its own to
@@ -395,6 +404,19 @@ EOF
   return 1
 }
 
+# The agents group is decided per entry, not per group. Each entry is the
+# global AGENTS.md of one coding agent, and a machine uses it when the home
+# folder of that agent (~/.codex, ~/.gemini) exists. So the shared task-routing
+# guide reaches every agent that is set up on a machine, and no home folder is
+# created for an agent that is not.
+entry_in_use() {
+  local group="$1" dest="$2"
+  case "$group" in
+    agents) [ -d "$(dirname "$dest")" ] ;;
+    *)      group_in_use "$group" ;;
+  esac
+}
+
 # The unattended half of the installer, run by sync.sh after a pull. It links
 # only entries that are new and only in groups this machine already uses, and it
 # never moves or replaces an existing path: it reports it instead. So a sync can
@@ -402,7 +424,7 @@ EOF
 relink() {
   local group src dest current
   while IFS='|' read -r group src dest; do
-    group_in_use "$group" || continue
+    entry_in_use "$group" "$dest" || continue
     if [ ! -e "$REPO_DIR/$src" ]; then
       warn "missing in repo, skipped: $src"
       continue
@@ -459,7 +481,7 @@ $(manifest)
 EOF
 
   printf '\nlinked = that path is this repo. Edit either side, same file.\n'
-  printf 'Apply a group with --link-shell / --link-git / --link-kitty / --link-i3 / --link-omp / --link-tmux, or --all.\n'
+  printf 'Apply a group with --link-shell / --link-git / --link-kitty / --link-i3 / --link-omp / --link-tmux / --link-agents, or --all.\n'
 
   show_local_overrides
 }
@@ -658,6 +680,26 @@ link_tmux() {
       warn "could not reload tmux; run: tmux source-file ~/.tmux.conf"
     fi
   fi
+}
+
+# Codex and agy each read one global instruction file: ~/.codex/AGENTS.md and
+# ~/.gemini/AGENTS.md. Both become links to the shared task-routing guide, the
+# same file Claude Code loads from ~/.claude/rules/shared, so the three agents
+# follow one flow. An agent that is not set up on this machine is skipped. An
+# AGENTS.md that is already there is backed up, not deleted.
+link_agents() {
+  info "linking the shared task-routing guide for Codex and agy"
+  local group src dest
+  while IFS='|' read -r group src dest; do
+    [ "$group" = "agents" ] || continue
+    if ! entry_in_use "$group" "$dest"; then
+      warn "$(dirname "$dest") is absent, so that agent is not set up here; skipped"
+      continue
+    fi
+    link_path "$REPO_DIR/$src" "$dest"
+  done <<EOF
+$(manifest)
+EOF
 }
 
 # --------------------------------------------------------------- neovim ----
@@ -885,6 +927,7 @@ main() {
   [ "$LINK_I3" -eq 0 ]    || link_i3
   [ "$LINK_OMP" -eq 0 ]   || link_omp
   [ "$LINK_TMUX" -eq 0 ]  || link_tmux
+  [ "$LINK_AGENTS" -eq 0 ] || link_agents
 
   verify
   show_status

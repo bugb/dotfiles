@@ -67,6 +67,13 @@ Claude Code skills are the one exception: `manifest()` adds an entry for each
 folder in `.config/claude/skills/` that has a `SKILL.md`, so a new skill is
 linked by the next sync without editing the list.
 
+The `agents` group is decided per entry. It links one file, the shared
+task-routing guide (`.config/claude/rules/task-routing.md`), as the global
+instruction file of the other coding agents: `~/.codex/AGENTS.md` for Codex and
+`~/.gemini/AGENTS.md` for agy. An entry is used on a machine when the home folder
+of that agent exists. Claude Code loads the same file through
+`~/.claude/rules/shared`, so the three agents follow one flow on every machine.
+
 ## 2. Shell config: three layers
 
 `.zshrc` is the one file that mixes content which *must* be shared with content
@@ -143,8 +150,8 @@ hour, through launchd on macOS and a systemd timer on Linux. Each run:
    that conflicts with an incoming commit stops the run and is logged. It never
    rebases, stashes, resets or commits;
 3. runs `./install.sh --relink`: new manifest entries are linked in groups the
-   machine already uses (`claude` always), and an existing file is never moved
-   or replaced.
+   machine already uses (`claude` always, and `agents` for each agent whose
+   home folder exists), and an existing file is never moved or replaced.
 
 So a new managed file reaches every machine that uses its group within the
 hour, and a new machine needs only `./install.sh` (plus its opt-in groups) and

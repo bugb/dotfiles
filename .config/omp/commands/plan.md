@@ -1,8 +1,12 @@
 ---
-description: Plan consensus — plan-codex and plan-claude must agree before any code is written
+description: Hard tier only. Plan consensus — plan-codex and plan-claude must agree before any code is written
 ---
 
 Produce a plan for $ARGUMENTS that both vendors independently ratify.
+
+Use this for hard-tier tasks only (tiers: the shared task-routing guide,
+`.config/claude/rules/task-routing.md` in the dotfiles repo). A standard task gets a
+short plan in the `implementer` brief. A trivial task gets no plan.
 
 ## Round 1 — independent, parallel
 

@@ -34,6 +34,19 @@ loads, such as the reply writing style. `install.sh` links the folder to
 `~/.claude/rules/shared`. Claude Code reads every `.md` file under
 `~/.claude/rules/`, including through that link, at session start.
 
+| Rule | What it does |
+| --- | --- |
+| [`writing-style.md`](rules/writing-style.md) | The style of every direct reply |
+| [`task-routing.md`](rules/task-routing.md) | Sorts each code task into trivial, standard or hard, and sets the coder, the reviewers and the merge gate for each tier |
+
+`task-routing.md` is also the global instruction file of the other coding
+agents. `install.sh` links it to `~/.codex/AGENTS.md` (Codex) and
+`~/.gemini/AGENTS.md` (agy) on each machine where that agent is set up, so the
+three agents follow one flow. `sync.sh` adds the link when no `AGENTS.md` is
+there yet. `./install.sh --link-agents` replaces an `AGENTS.md` that is already
+there, and keeps the old file as a backup. Keep that file free of words that
+only Claude Code understands.
+
 Add a shared rule as a new `.md` file in `rules/`. Put a rule for one machine
 only as a plain file in `~/.claude/rules/` on that machine, or in its
 `~/.claude/CLAUDE.md`. Neither of those is tracked.

@@ -21,6 +21,26 @@ omp driver (openai-codex/gpt-6.1-sol)
   prove     driver runs the repro / tests
 ```
 
+## Tiers
+
+The shared task-routing guide (`.config/claude/rules/task-routing.md`, loaded by
+Claude Code, Codex and agy on every machine) sorts each task into trivial,
+standard or hard. The full pipeline in this file is the hard tier. Smaller
+tasks use less of it:
+
+| tier | plan | code | review |
+|---|---|---|---|
+| trivial | none | `implementer` | none: the driver runs the tests and the lint |
+| standard | short, in the `implementer` brief | `implementer` | one `sol-high-review` |
+| hard | `/plan` | `/ship` | `astra-high-review` per slice, then the final gate |
+
+Two `CHANGES_REQUIRED` verdicts on one task, or a `sol-high-review` that
+recommends escalation, move the task up one tier.
+
+For the hard tier, `astra-high-review` gives one of the two approvals that the
+final gate of the guide needs. Get the second approval from another strong
+model on the same head commit before the merge.
+
 ## Why cross-vendor
 
 Same-model review shares the reviewer's blind spots with the author's.
