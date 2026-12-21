@@ -46,7 +46,7 @@ Full detail, with diagrams: **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 | `.gitconfig` | git, with delta as the pager |
 | `.config/kitty/` | terminal |
 | `.config/i3/`, `.config/i3blocks/` | window manager, Linux only |
-| `.config/claude/` | Claude Code status line, shared rules and shared skills |
+| `.config/claude/` | Claude Code status line, shared rules and shared skills; the task-routing rule is also linked as the global `AGENTS.md` of Codex and agy |
 | `install.sh` | the installer |
 | `sync.sh` | hourly pull + relink, safe to run unattended |
 
