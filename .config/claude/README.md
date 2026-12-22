@@ -85,7 +85,7 @@ model only copies the tip, which costs a few extra tokens. It adds about 3 to 10
   sets `ENGLISH_TIP_CHILD=1`, so it can never start the hook again.
 - It skips slash commands, messages under 12 or over 3000 characters, and
   non-interactive runs (`claude -p`, the SDK).
-- Haiku answers in JSON. The script builds the tip from short, single-line
+- Haiku answers in JSON that `--json-schema` checks. The script builds the tip from short, single-line
   fields, so text in a message cannot reach the main model as free text.
 - No mistakes, an error or a timeout (25 s) means no tip. The script always
   exits 0, so it never blocks a message.

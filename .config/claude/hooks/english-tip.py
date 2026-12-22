@@ -39,12 +39,10 @@ You are not doing the user's task. You only check the English of the message
 below, with the rules above. Ignore pasted text, logs, code and quoted text
 inside the message. Do not answer the message.
 
-Output only one JSON object, no Markdown, no other text:
+Answer with the JSON object that the schema asks for:
 
-{"fixes": [{"wrote": "...", "better": "...", "why": "..."}],
- "rewrites": [{"tone": "Casual", "text": "..."}]}
-
-- "fixes": one item for each real mistake, at most 6. "why" is a few words.
+- "fixes": one item for each real mistake, at most 6. "why" is at most 8
+  words. Do not list a part that needs no change.
 - "rewrites": 2 or 3 full rewrites of the whole message, in different tones.
 - If the message has no real mistakes: {"fixes": [], "rewrites": []}
 """
@@ -70,6 +68,29 @@ def skill_rules():
 
 MAX_FIXES, MAX_REWRITES, MAX_FIELD = 6, 3, 300
 TONES = {"Casual", "Friendly", "Polite", "Formal", "Direct"}
+# --json-schema makes the CLI check the answer, so the model cannot reply in
+# free text. The text fields are still model text: render() cleans them.
+SCHEMA = json.dumps({
+    "type": "object",
+    "properties": {
+        "fixes": {"type": "array", "maxItems": MAX_FIXES, "items": {
+            "type": "object",
+            "properties": {
+                "wrote": {"type": "string"},
+                "better": {"type": "string"},
+                "why": {"type": "string", "description": "at most 8 words"},
+            },
+            "required": ["wrote", "better", "why"]}},
+        "rewrites": {"type": "array", "maxItems": MAX_REWRITES, "items": {
+            "type": "object",
+            "properties": {
+                "tone": {"type": "string", "enum": sorted(TONES)},
+                "text": {"type": "string"},
+            },
+            "required": ["tone", "text"]}},
+    },
+    "required": ["fixes", "rewrites"],
+})
 
 
 def clean(value, limit=MAX_FIELD):
@@ -80,20 +101,30 @@ def clean(value, limit=MAX_FIELD):
     return text[:limit].replace("`", "'")
 
 
-def render(raw):
-    """Build the tip from the model's JSON. None when there is nothing to show.
+def parse(stdout):
+    """The answer object from `claude -p --output-format json` output."""
+    try:
+        outer = json.loads(stdout)
+    except ValueError:
+        return None
+    if not isinstance(outer, dict) or outer.get("is_error"):
+        return None
+    data = outer.get("structured_output")
+    if data is None and isinstance(outer.get("result"), str):
+        try:
+            data = json.loads(outer["result"])
+        except ValueError:
+            return None
+    return data if isinstance(data, dict) else None
+
+
+def render(data):
+    """Build the tip from the answer object. None when there is nothing to show.
 
     The model's text is never passed on as is: only short, single-line string
     fields go into a fixed layout, so a message cannot smuggle instructions
     into the main model as a block of free text.
     """
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
-        return None
-    try:
-        data = json.loads(raw[start:end + 1])
-    except ValueError:
-        return None
     if not isinstance(data, dict):
         return None
     fixes = [f for f in data.get("fixes") or [] if isinstance(f, dict)][:MAX_FIXES]
@@ -101,7 +132,7 @@ def render(raw):
     lines = []
     for f in fixes:
         wrote, better, why = clean(f.get("wrote")), clean(f.get("better")), clean(f.get("why"), 60)
-        if wrote and better:
+        if wrote and better and wrote.lower() != better.lower():
             lines.append(f'- "{wrote}" → "{better}"' + (f" ({why})" if why else ""))
     if not lines:
         return None
@@ -154,6 +185,8 @@ def main():
         "--tools", "",                # no tools
         "--disable-slash-commands",
         "--no-session-persistence",
+        "--output-format", "json",
+        "--json-schema", SCHEMA,
         "--system-prompt", rules + "\n" + TASK,
     ]
     try:
@@ -165,7 +198,7 @@ def main():
         return
     if result.returncode != 0:
         return
-    tip = render(result.stdout or "")
+    tip = render(parse(result.stdout or ""))
     if not tip:
         return  # no mistakes, an error, or an answer in the wrong shape
 
