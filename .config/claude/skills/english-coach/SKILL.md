@@ -125,6 +125,8 @@ body, so send every line you keep. Create it with `item_save` only when
 always lands on the same line:
 
 - missing verb: "it working"
+- missing subject: "can start?" for "can it start?"
+- subject-verb agreement: "what need work"
 - verb form: "can helps"
 - tense
 - article: a, an, the

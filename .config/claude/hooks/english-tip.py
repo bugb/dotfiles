@@ -45,7 +45,9 @@ Answer with the JSON object that the schema asks for:
 
 - "fixes": one item for each real mistake, at most 6. "why" is at most 8
   words. Do not list a part that needs no change. "kind" is the label that fits
-  best: "missing verb" (no "is", "do" or main verb), "verb form" ("can helps"),
+  best: "missing verb" (no "is", "do" or main verb), "missing subject" ("can
+  start?" for "can it start?"), "subject-verb agreement" ("what need work"),
+  "verb form" ("can helps"),
   "tense", "article" (a, an, the), "plural", "preposition", "word order",
   "negation" (double or missing "not"), "voice typing" (the tool misheard or
   repeated words), or "other". Use "other" when you are not sure.
@@ -76,7 +78,8 @@ LOG_NOTE = (
 
 # The labels that the mistake log counts. A fixed list, so the same mistake
 # always lands on the same line. Keep it equal to the list in the skill.
-LOG_KINDS = ("missing verb", "verb form", "tense", "article", "plural",
+LOG_KINDS = ("missing verb", "missing subject", "subject-verb agreement",
+             "verb form", "tense", "article", "plural",
              "preposition", "word order", "negation")
 # Shown as a fix, but never counted.
 OTHER_KINDS = ("voice typing", "other")
