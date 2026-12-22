@@ -87,7 +87,7 @@ This is a skill, so it loads on demand: ask for it, or run `/english-coach`.
 `.config/claude/hooks/english-tip.py` runs on each message the user sends. It
 gives the message and the rules of this file to Haiku, and adds the tip it
 gets back to the context of the main model. The main model then starts its
-reply with that tip, so the check costs a Haiku call, not main-model tokens.
+reply with that tip. Haiku does the check; the main model only copies it.
 `install.sh` links the hook and adds it to `~/.claude/settings.json`. See
 `../../README.md`. Turn it off with `ENGLISH_TIP=off`; pick another model with
 `ENGLISH_TIP_MODEL`.
