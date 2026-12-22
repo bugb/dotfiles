@@ -23,4 +23,4 @@
 !.config/i3blocks/
 !.config/claude/
 !.config/omp/
-.config/claude/__pycache__/
+__pycache__/
