@@ -94,7 +94,11 @@ words), one "Watch out" line for a critical issue, and rewrites in other tones.
   exits 0, so it never blocks a message.
 - **Mistake log (optional).** After a tip, the hook also tells the main model
   to update a short list of repeated mistakes in MemDB, after it answers the
-  task. The rules are in the skill, under "Mistake log". This needs MemDB in
+  task. Grammar is counted by a fixed set of labels, such as "article" or
+  "tense", and a label that reaches 3, 5, 10, 15 and so on brings a
+  "Watch out" line. The label list
+  is in both the hook (`LOG_KINDS`) and the skill: change them together. The
+  rules are in the skill, under "Mistake log". This needs MemDB in
   `/mcp`. A claude.ai connector shows up there by itself when Claude Code is
   signed in with that account. Without MemDB, the tip works as usual and
   nothing is logged. This repo is public, so keep the
