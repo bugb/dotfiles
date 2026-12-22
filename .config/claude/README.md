@@ -72,6 +72,34 @@ python3 ~/.claude/statusline.py --install-settings
 
 Then restart Claude Code, or open `/hooks` once.
 
+## English tip hook
+
+`hooks/english-tip.py` is a `UserPromptSubmit` hook. On each message the user
+types, it runs `claude -p --model haiku` with the rules of
+`skills/english-coach/SKILL.md` and prints the "English tip" it gets back.
+Claude Code adds that text to the context, and the main model starts its reply
+with the tip. The grammar check costs one Haiku call per message, not
+main-model tokens. It adds about 3 to 10 seconds before each reply.
+
+- The child call loads no settings, hooks, plugins, MCP servers or tools, and
+  sets `ENGLISH_TIP_CHILD=1`, so it can never start the hook again.
+- It skips slash commands, messages under 12 or over 3000 characters, and
+  non-interactive runs (`claude -p`, the SDK).
+- No mistakes, an error or a timeout (25 s) means no tip. The script always
+  exits 0, so it never blocks a message.
+- `ENGLISH_TIP=off` turns it off. `ENGLISH_TIP_MODEL=sonnet` picks another
+  model.
+
+**Install.** `../../install.sh` links the script to
+`~/.claude/hooks/english-tip.py`, and `--install-settings` adds:
+
+```json
+"UserPromptSubmit": [{"hooks": [{"type": "command",
+  "command": "python3 \"$HOME/.claude/hooks/english-tip.py\" 2>/dev/null || true", "timeout": 30}]}]
+```
+
+Then restart Claude Code, or open `/hooks` once.
+
 **Compaction advice for long sessions.**
 
 - Keep auto-compact on, with the default `auto` window (about 400K tokens on a

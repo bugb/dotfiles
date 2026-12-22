@@ -82,11 +82,21 @@ Then the normal answer about the build.
 ## Turning it on
 
 This is a skill, so it loads on demand: ask for it, or run `/english-coach`.
-To have it in every session on one machine, add this line to that machine's
-`~/.claude/CLAUDE.md` (not tracked in this repo):
+
+**Every message, on a cheap model (Claude Code).** The hook
+`.config/claude/hooks/english-tip.py` runs on each message the user sends. It
+gives the message and the rules of this file to Haiku, and adds the tip it
+gets back to the context of the main model. The main model then starts its
+reply with that tip, so the check costs a Haiku call, not main-model tokens.
+`install.sh` links the hook and adds it to `~/.claude/settings.json`. See
+`../../README.md`. Turn it off with `ENGLISH_TIP=off`; pick another model with
+`ENGLISH_TIP_MODEL`.
+
+**Without the hook.** Add this line to the machine's `~/.claude/CLAUDE.md`
+(not tracked in this repo). The main model then writes the tip itself:
 
 ```
 Use the english-coach skill on every message I type.
 ```
 
-That also adds the tip to coding sessions on that machine.
+Either way, the tip also shows in coding sessions on that machine.

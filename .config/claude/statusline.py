@@ -249,8 +249,9 @@ def install_settings():
 
     settings.json cannot simply be symlinked out of the repo: it also holds
     machine-local preferences and anything Claude Code writes itself. So the
-    keys this status line needs (statusLine, the CwdChanged hook) and the
-    PreCompact hook are merged in, leaving everything else alone.
+    keys this status line needs (statusLine, the CwdChanged hook), the
+    PreCompact hook and the UserPromptSubmit English-tip hook are merged in,
+    leaving everything else alone.
     """
     settings_path = Path.home() / ".claude" / "settings.json"
     script = "$HOME/.claude/statusline.py"
@@ -259,6 +260,9 @@ def install_settings():
     # PreCompact hook: the script is linked to ~/.claude/hooks/ by install.sh.
     # "|| true" keeps a failure from ever blocking compaction.
     compact_cmd = 'sh "$HOME/.claude/hooks/precompact.sh" || true'
+    # UserPromptSubmit hook: English tip from a cheap model (english-tip.py).
+    # The script exits 0 on every error; "|| true" covers a missing python3.
+    tip_cmd = 'python3 "$HOME/.claude/hooks/english-tip.py" 2>/dev/null || true'
 
     try:
         settings_path.parent.mkdir(parents=True, exist_ok=True)
@@ -284,6 +288,7 @@ def install_settings():
     if isinstance(hooks, dict):
         ensure_hook(hooks, "CwdChanged", hook_cmd, 5, marker="--record-cwd")
         ensure_hook(hooks, "PreCompact", compact_cmd, 10)
+        ensure_hook(hooks, "UserPromptSubmit", tip_cmd, 30, marker="english-tip.py")
 
     if json.dumps(data, sort_keys=True) == before:
         print(f"settings already wired: {settings_path}")

@@ -347,6 +347,7 @@ manifest() {
 nvim|.config/nvim|$HOME/.config/nvim
 claude|.config/claude/statusline.py|$HOME/.claude/statusline.py
 claude|.config/claude/hooks/precompact.sh|$HOME/.claude/hooks/precompact.sh
+claude|.config/claude/hooks/english-tip.py|$HOME/.claude/hooks/english-tip.py
 claude|.config/claude/rules|$HOME/.claude/rules/shared
 shell|.zshrc|$HOME/.zshrc
 shell|.aliases|$HOME/.aliases
