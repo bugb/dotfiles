@@ -79,7 +79,10 @@ types, it runs `claude -p --model haiku` with the rules of
 `skills/english-coach/SKILL.md` and prints the "English tip" it gets back.
 Claude Code adds that text to the context, and the main model starts its reply
 with the tip. Haiku does the grammar check, one call per message. The main
-model only copies the tip, which costs a few extra tokens. It adds about 3 to 10 seconds before each reply.
+model copies the tip, which costs a few extra tokens. It adds about 3 to 10 seconds before each reply.
+
+The tip shows, in this order: fixes, "Words to learn" (misspelled or mixed-up
+words), one "Watch out" line for a critical issue, and rewrites in other tones.
 
 - The child call loads no settings, hooks, plugins, MCP servers or tools, and
   sets `ENGLISH_TIP_CHILD=1`, so it can never start the hook again.
@@ -89,6 +92,12 @@ model only copies the tip, which costs a few extra tokens. It adds about 3 to 10
   fields, so text in a message cannot reach the main model as free text.
 - No mistakes, an error or a timeout (25 s) means no tip. The script always
   exits 0, so it never blocks a message.
+- **Mistake log (optional).** After a tip, the hook also tells the main model
+  to update a short list of repeated mistakes in MemDB, after it answers the
+  task. The rules are in the skill, under "Mistake log". This needs MemDB
+  connected to Claude Code as an MCP server on that machine. Without it, the
+  tip works as usual and nothing is logged. This repo is public, so keep the
+  MemDB address, tokens and real mistakes out of it.
 - `ENGLISH_TIP=off` turns it off. `ENGLISH_TIP_MODEL=sonnet` picks another
   model.
 
@@ -187,7 +196,7 @@ can use the same folders.
 
 | Skill | What it does |
 | --- | --- |
-| [`english-coach`](skills/english-coach/SKILL.md) | Opens each reply with grammar fixes and tone rewrites of your message, then does the task |
+| [`english-coach`](skills/english-coach/SKILL.md) | Opens each reply with grammar fixes, words to learn and tone rewrites of your message, then does the task. Can log repeated mistakes to MemDB |
 
 Use a rule when something must apply to every reply, and a skill when it
 applies only to some work or when you want to switch it on yourself.
