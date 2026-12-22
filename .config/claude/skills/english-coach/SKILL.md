@@ -163,3 +163,14 @@ Use the english-coach skill on every message I type.
 ```
 
 Either way, the tip also shows in coding sessions on that machine.
+
+**Web and Claude Duet.** These use the copy of this skill in the user's Claude
+account, not this repo.
+
+- `sync.sh` does not reach that copy. After a change here, save the new version
+  in the account too. This repo is the main copy.
+- The hook does not run there. The chat's own model writes the tip.
+- To get the tip on every message, put the line above in "Instructions" in the
+  Claude settings, because a skill loads only on demand.
+- The mistake log needs the MemDB connector in that account. Without it, the
+  tip still works.

@@ -62,8 +62,9 @@ Answer with the JSON object that the schema asks for:
 LOG_NOTE = (
     "After you answer the task, and only if MemDB tools (item_list, item_get, "
     "item_save, item_update) are connected, follow \"Mistake log\" in the "
-    "english-coach skill. Load that skill once if you have not yet; do not "
-    "write a second tip. If the tip has no \"Watch out\" line and one of its "
+    "english-coach skill (not the anthropic-skills:english-coach copy, which "
+    "may be older). Load that skill once if you have not yet; do not write a "
+    "second tip. If the tip has no \"Watch out\" line and one of its "
     "fixes repeats a Grammar line of the log you already read in this session, "
     "add that line. If MemDB is missing or fails, skip the log and do not "
     "mention it."

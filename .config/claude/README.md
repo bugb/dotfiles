@@ -94,9 +94,10 @@ words), one "Watch out" line for a critical issue, and rewrites in other tones.
   exits 0, so it never blocks a message.
 - **Mistake log (optional).** After a tip, the hook also tells the main model
   to update a short list of repeated mistakes in MemDB, after it answers the
-  task. The rules are in the skill, under "Mistake log". This needs MemDB
-  connected to Claude Code as an MCP server on that machine. Without it, the
-  tip works as usual and nothing is logged. This repo is public, so keep the
+  task. The rules are in the skill, under "Mistake log". This needs MemDB in
+  `/mcp`. A claude.ai connector shows up there by itself when Claude Code is
+  signed in with that account. Without MemDB, the tip works as usual and
+  nothing is logged. This repo is public, so keep the
   MemDB address, tokens and real mistakes out of it.
 - `ENGLISH_TIP=off` turns it off. `ENGLISH_TIP_MODEL=sonnet` picks another
   model.
@@ -197,6 +198,12 @@ can use the same folders.
 | Skill | What it does |
 | --- | --- |
 | [`english-coach`](skills/english-coach/SKILL.md) | Opens each reply with grammar fixes, words to learn and tone rewrites of your message, then does the task. Can log repeated mistakes to MemDB |
+
+The web and Claude Duet do not read this folder. They use the skills saved in
+the Claude account, so save a changed skill there by hand. Keep the frontmatter
+to fields that claude.ai accepts (`name` and `description` are enough), or the
+upload fails. Claude Code signed in with that account also downloads the account
+copy, as `anthropic-skills:<name>`; `/<name>` still runs the copy from here.
 
 Use a rule when something must apply to every reply, and a skill when it
 applies only to some work or when you want to switch it on yourself.
