@@ -86,20 +86,25 @@ words), one "Watch out" line for a critical issue, and rewrites in other tones.
 
 - The child call loads no settings, hooks, plugins, MCP servers or tools, and
   sets `ENGLISH_TIP_CHILD=1`, so it can never start the hook again.
-- It skips slash commands, messages under 12 or over 3000 characters, and
-  non-interactive runs (`claude -p`, the SDK).
+- It skips slash commands, messages under 12 or over 3000 characters,
+  non-interactive runs (`claude -p`, the SDK) and turns that the user did not
+  write, such as task notices.
+- A message that is not mainly English, or with no text of the user's own (only
+  code or a log), gets no tip and is not saved.
 - Haiku answers in JSON that `--json-schema` checks. The script builds the tip from short, single-line
   fields, so text in a message cannot reach the main model as free text.
 - No mistakes, an error or a timeout (23 s) means no tip. The script always
   exits 0, so it never blocks a message.
 - **Mistake log (optional).** After a valid answer from Haiku, the hook runs
   `memdb mistake check` (from `PATH` or `~/.local/bin`), also for a message
-  without mistakes. It sends a message id, the number of words, the grammar
-  labels, the "Words to learn" pairs and misheard words (at most 4 words each),
-  never the message or a phrase from the fixes or rewrites. So MemDB can give
-  an error rate by month. The check in the prompt is the only guard against a
-  name in a misheard word. A label that reaches 3, 5, 10, 15 and so on brings a
-  "Watch out" line. The save has 4 seconds.
+  without mistakes, so MemDB can give an error rate by month. A label that
+  reaches 3, 5, 10, 15 and so on brings a "Watch out" line. The save has 4
+  seconds.
+- **What goes to the user's own MemDB:** a message id, the number of words, the
+  grammar labels, and short word pairs (the "Words to learn" pairs and the
+  misheard words, at most 4 words each). These pairs are words from the message.
+  The whole message and the phrases from the fixes and rewrites do not go there.
+  "Never a name" is a rule for the model, not a check in code.
 - When the hook cannot save (no `memdb`, an old one, or an error), it tells the
   main model to use the MemDB tool `mistake_add`, if `/mcp` has it. A claude.ai
   connector shows up there by itself when Claude Code is signed in with that

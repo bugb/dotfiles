@@ -9,14 +9,20 @@ reply. Haiku does the check; the main model copies the tip, which costs a few
 extra tokens in its context and its reply.
 
 The script also saves each checked message in MemDB with `memdb mistake check`,
-also a message without mistakes, so that MemDB can give an error rate. It sends
-the number of words, the grammar labels and short word pairs, never the
-message. When it cannot save, the main model keeps the mistake log (see
-"Mistake log" in the skill).
+also a message without mistakes, so that MemDB can give an error rate. When it
+cannot save, the main model keeps the mistake log (see "Mistake log" in the
+skill).
+
+What goes to the user's own MemDB: the number of words, the grammar labels, and
+short word pairs (the wrong or misheard word and the right word, so these are
+words from the message). Never the whole message. "Never a name" in a word pair
+is a rule for the model, not a check in this code.
 
 No tip is printed when the message has no real mistakes, is a slash command,
+was not written by the user (a task notice, for example), is not mainly English,
 is too short or too long, or when the model call fails or times out. The main
-reply then has no tip. A skipped message and a failed model call are not saved.
+reply then has no tip. A skipped message, a message that is not mainly English
+and a failed model call are not saved.
 
 Settings (environment variables):
   ENGLISH_TIP=off         turn the hook off
@@ -41,6 +47,12 @@ TIMEOUT = 23          # seconds for the model. With SAVE_TIMEOUT it stays inside
 SAVE_TIMEOUT = 4      # the 30 seconds of the hook entry in settings.json.
 MIN_CHARS = 12        # shorter messages ("ok", "yes") are skipped
 MAX_CHARS = 3000      # longer messages are mostly pasted text: skipped
+# Claude Code also runs this hook for turns that the user did not write. Such a
+# prompt starts with one of these. "<pasted_content" is not here: the user
+# pasted it and can write text after it.
+NOT_TYPED = ("<task-notification", "<system-reminder", "<command-", "<local-command-",
+             "<bash-", "[SYSTEM NOTIFICATION", "Another Claude session sent",
+             "This session is being continued")
 
 TASK = """
 ## Your job in this call
@@ -51,6 +63,10 @@ inside the message. Do not answer the message.
 
 Answer with the JSON object that the schema asks for:
 
+- "language": look only at the text that the user wrote, without code,
+  commands, logs, pasted text and quoted text. "other" when that text is mainly
+  not English, or when there is no such text. Otherwise "english", also with a
+  few words of another language. With "other", every list is empty.
 - "fixes": one item for each real mistake, at most 6. "why" is at most 8
   words. Do not list a part that needs no change. "kind" is the label that fits
   best: "missing verb" (no "is", "do" or main verb), "missing subject" ("can
@@ -133,13 +149,14 @@ MAX_HEARD = 3
 # A word pair that goes to MemDB: longer ones are dropped, not cut.
 MAX_PAIR_WORDS, MAX_PAIR_CHARS = 4, 40
 MAX_SEND = 10         # MemDB refuses the whole call when it has more
-REF = re.compile(r"[A-Za-z0-9._-]{1,60}")   # a session id
+REF = re.compile(r"[A-Za-z0-9._-]{1,60}")   # a session id or a prompt id
 TONES = {"Casual", "Friendly", "Polite", "Formal", "Direct"}
 # --json-schema makes the CLI check the answer, so the model cannot reply in
 # free text. The text fields are still model text: render() cleans them.
 SCHEMA = json.dumps({
     "type": "object",
     "properties": {
+        "language": {"type": "string", "enum": ["english", "other"]},
         "fixes": {"type": "array", "maxItems": MAX_FIXES, "items": {
             "type": "object",
             "properties": {
@@ -180,7 +197,7 @@ SCHEMA = json.dumps({
             },
             "required": ["tone", "text"]}},
     },
-    "required": ["fixes", "words", "watch", "heard", "rewrites"],
+    "required": ["language", "fixes", "words", "watch", "heard", "rewrites"],
 })
 
 
@@ -277,18 +294,28 @@ def render(data):
 
 
 def valid(data):
-    """True when the answer has the shape of SCHEMA. Only then is the message
-    saved: a wrong answer must not count as a message without mistakes."""
+    """True when the answer keeps to SCHEMA: every key, the list limits and the
+    fixed values. Only then is the message saved: a wrong answer must not count
+    as a message without mistakes."""
     if not isinstance(data, dict):
         return False
     schema = json.loads(SCHEMA)
     for key in schema["required"]:
-        value, fields = data.get(key), schema["properties"][key]["items"]["required"]
-        if not isinstance(value, list) or not all(
-            isinstance(v, dict) and all(isinstance(v.get(f), str) for f in fields)
-            for v in value
-        ):
+        rule, value = schema["properties"][key], data.get(key)
+        if "enum" in rule:
+            if value not in rule["enum"]:
+                return False
+            continue
+        if not isinstance(value, list) or len(value) > rule["maxItems"]:
             return False
+        fields = rule["items"]["properties"]
+        for item in value:
+            if not isinstance(item, dict):
+                return False
+            for name in rule["items"]["required"]:
+                text = item.get(name)
+                if not isinstance(text, str) or text not in fields[name].get("enum", [text]):
+                    return False
     return True
 
 
@@ -329,10 +356,16 @@ def mistakes_of(data, kinds):
     return list(found.values())[:MAX_SEND]
 
 
-def message_ref(session):
-    """The id of this message. MemDB counts a mistake once for one ref."""
+def message_ref(session, prompt_id):
+    """The id of this message. MemDB counts a message once for one ref."""
     if not isinstance(session, str) or not REF.fullmatch(session):
         return None
+    # "prompt_id" is Claude Code's id of the prompt. A version that does not send
+    # it, or an id too long for MemDB (80 characters in a ref): use the time.
+    if isinstance(prompt_id, str) and REF.fullmatch(prompt_id):
+        ref = f"cc:{session}:{prompt_id}"
+        if len(ref) <= 80:
+            return ref
     return f"cc:{session}:{int(time.time() * 1000)}"
 
 
@@ -395,7 +428,7 @@ def main():
     prompt = prompt.strip()
     if len(prompt) < MIN_CHARS or len(prompt) > MAX_CHARS:
         return
-    if prompt.startswith(("/", "!", "#")):
+    if prompt.startswith(("/", "!", "#") + NOT_TYPED):
         return
 
     rules = skill_rules()
@@ -427,8 +460,10 @@ def main():
     if result.returncode != 0:
         return
     data = parse(result.stdout or "")
+    if data and data.get("language") == "other":
+        return  # nothing to check: no tip, and not a checked message
     tip, kinds = render(data)
-    ref = message_ref(payload.get("session_id"))
+    ref = message_ref(payload.get("session_id"), payload.get("prompt_id"))
     answer = None
     if ref and valid(data):
         words = max(1, min(len(prompt.split()), 5000))
