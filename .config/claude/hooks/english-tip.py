@@ -460,16 +460,16 @@ def main():
     if result.returncode != 0:
         return
     data = parse(result.stdout or "")
-    if data and data.get("language") == "other":
-        return  # nothing to check: no tip, and not a checked message
+    if not valid(data) or data["language"] == "other":
+        return  # a wrong answer or nothing to check: no tip, nothing saved
     tip, kinds = render(data)
     ref = message_ref(payload.get("session_id"), payload.get("prompt_id"))
     answer = None
-    if ref and valid(data):
+    if ref:
         words = max(1, min(len(prompt.split()), 5000))
         answer = save(ref, words, mistakes_of(data, kinds))
     if not tip:
-        return  # no mistakes, an error, or an answer in the wrong shape
+        return  # no mistakes
 
     print(
         "English coach: a small model read the user's message and wrote the "
