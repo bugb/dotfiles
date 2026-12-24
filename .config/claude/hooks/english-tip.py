@@ -65,7 +65,8 @@ Answer with the JSON object that the schema asks for:
 - "heard": words that a voice typing or speech-to-text tool got wrong, at most
   3. "wrong" is what the tool wrote, "right" is what the user meant. Only the
   misheard word or short phrase, at most 4 words each. Never a name, and never
-  a private or work detail. A misheard word goes here, not in "words".
+  a private or work detail. A misheard word goes here, not in "words". Also
+  keep its line in "fixes", with kind "voice typing".
 - "watch": the "Watch out" line, at most 1. Only when a mistake makes the
   message hard to understand or changes its meaning. You cannot see the mistake
   log, so do not guess about repeats. "pattern" names the grammar mistake in
