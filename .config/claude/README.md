@@ -90,19 +90,24 @@ words), one "Watch out" line for a critical issue, and rewrites in other tones.
   non-interactive runs (`claude -p`, the SDK).
 - Haiku answers in JSON that `--json-schema` checks. The script builds the tip from short, single-line
   fields, so text in a message cannot reach the main model as free text.
-- No mistakes, an error or a timeout (25 s) means no tip. The script always
+- No mistakes, an error or a timeout (23 s) means no tip. The script always
   exits 0, so it never blocks a message.
-- **Mistake log (optional).** After a tip, the hook also tells the main model
-  to update a short list of repeated mistakes in MemDB, after it answers the
-  task. Grammar is counted by a fixed set of labels, such as "article" or
-  "tense", and a label that reaches 3, 5, 10, 15 and so on brings a
-  "Watch out" line. The label list
-  is in both the hook (`LOG_KINDS`) and the skill: change them together. The
-  rules are in the skill, under "Mistake log". This needs MemDB in
-  `/mcp`. A claude.ai connector shows up there by itself when Claude Code is
-  signed in with that account. Without MemDB, the tip works as usual and
-  nothing is logged. This repo is public, so keep the
-  MemDB address, tokens and real mistakes out of it.
+- **Mistake log (optional).** After a valid answer from Haiku, the hook runs
+  `memdb mistake check` (from `PATH` or `~/.local/bin`), also for a message
+  without mistakes. It sends a message id, the number of words, the grammar
+  labels, the "Words to learn" pairs and misheard words (at most 4 words each),
+  never the message or a phrase from the fixes or rewrites. So MemDB can give
+  an error rate by month. The check in the prompt is the only guard against a
+  name in a misheard word. A label that reaches 3, 5, 10, 15 and so on brings a
+  "Watch out" line. The save has 4 seconds.
+- When the hook cannot save (no `memdb`, an old one, or an error), it tells the
+  main model to use the MemDB tool `mistake_add`, if `/mcp` has it. A claude.ai
+  connector shows up there by itself when Claude Code is signed in with that
+  account. Then only messages with mistakes are saved, and they are not part of
+  a rate. Without MemDB, the tip works as usual and nothing is logged.
+- The label list is in the hook (`LOG_KINDS`), in the skill and in MemDB: change
+  them together. The rules are in the skill, under "Mistake log". This repo is
+  public, so keep the MemDB address, tokens and real mistakes out of it.
 - `ENGLISH_TIP=off` turns it off. `ENGLISH_TIP_MODEL=sonnet` picks another
   model.
 
@@ -201,7 +206,7 @@ can use the same folders.
 
 | Skill | What it does |
 | --- | --- |
-| [`english-coach`](skills/english-coach/SKILL.md) | Opens each reply with grammar fixes, words to learn and tone rewrites of your message, then does the task. Can log repeated mistakes to MemDB |
+| [`english-coach`](skills/english-coach/SKILL.md) | Opens each reply with grammar fixes, words to learn and tone rewrites of your message, then does the task. Can log mistakes to MemDB and show error rates by month |
 
 The web and Claude Duet do not read this folder. They use the skills saved in
 the Claude account, so save a changed skill there by hand. Keep the frontmatter
