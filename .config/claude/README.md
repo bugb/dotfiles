@@ -19,8 +19,10 @@ Then **restart Claude Code, or open `/hooks` once**, so the new configuration
 loads. Until then the directory stays pinned to wherever the session started —
 see "following `cd`" below.
 
-`--install-settings` merges the status line key, a `CwdChanged` hook and the
-`PreCompact` hook (see below) into `~/.claude/settings.json` and leaves
+`--install-settings` merges the status line key, the default model
+(`"model": "opus"`, the alias for the newest Opus; an exported
+`ANTHROPIC_MODEL` overrides it, so do not set that in your shell profile), a
+`CwdChanged` hook and the `PreCompact` hook (see below) into `~/.claude/settings.json` and leaves
 everything else untouched. It backs the previous file up and is safe to re-run.
 That file is merged rather than symlinked because it also holds machine-local
 preferences and anything Claude Code writes to it itself.

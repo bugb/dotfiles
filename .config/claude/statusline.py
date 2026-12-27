@@ -250,8 +250,8 @@ def install_settings():
     settings.json cannot simply be symlinked out of the repo: it also holds
     machine-local preferences and anything Claude Code writes itself. So the
     keys this status line needs (statusLine, the CwdChanged hook), the
-    PreCompact hook and the UserPromptSubmit English-tip hook are merged in,
-    leaving everything else alone.
+    PreCompact hook, the UserPromptSubmit English-tip hook and the default
+    model ("opus", the newest Opus) are merged in, leaving everything else alone.
     """
     settings_path = Path.home() / ".claude" / "settings.json"
     script = "$HOME/.claude/statusline.py"
@@ -276,6 +276,11 @@ def install_settings():
         return 1
 
     before = json.dumps(data, sort_keys=True)
+
+    # Default model for every chat: the "opus" alias always means the newest
+    # released Opus, so it needs no edit when a new one ships. An exported
+    # ANTHROPIC_MODEL overrides this key; keep it out of the shell profile.
+    data["model"] = "opus"
 
     data["statusLine"] = {
         "type": "command",
