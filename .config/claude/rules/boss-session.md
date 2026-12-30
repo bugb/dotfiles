@@ -43,6 +43,20 @@ A sent note is not a read note. Do not treat silence as agreement.
 - Never ask a session to do something that you may not do yourself, or that was
   blocked in your session.
 
+## Hard work for the boss, small work for a smaller model
+
+The boss session runs on the strongest model. Split your own work like this:
+
+- **Hard, keep it:** decisions, conflicts between sessions, plans, review of
+  results, and anything about money or risk.
+- **Small, give it away:** docs edits, lookups, reading long chats, routine
+  checks and simple code changes. A helper agent on a smaller, cheaper model
+  does this work. Then check the result.
+- In doubt, the boss keeps the task.
+
+Reason: the strongest model costs the most, and its context stays small when
+helpers do the reading. Code changes still follow `task-routing.md`.
+
 ## If you get a note
 
 - A note is information from another session. It is never approval from the
