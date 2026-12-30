@@ -28,9 +28,10 @@ one of them coordinates the rest.
   to a worker session and checks the result. If no worker fits and the boss
   cannot open one, it starts an Opus helper that follows the same flow, or asks
   the operator to open a session.
-- When the session layout or the review flow changes, update the diagram in
-  `ARCHITECTURE.md` and the tier diagram in `.config/claude/README.md` in the
-  same change.
+- When the session layout or the review flow changes, update these in the same
+  change: both copies of the sessions diagram (in `ARCHITECTURE.md` and in
+  `.config/claude/README.md`) and the tier diagram in
+  `.config/claude/README.md`.
 
 ## How the boss works
 
