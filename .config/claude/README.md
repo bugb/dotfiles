@@ -153,7 +153,22 @@ only Claude Code understands.
 
 When several sessions run at the same time, one boss session coordinates the
 others. [`boss-session.md`](rules/boss-session.md) holds the rules. The diagram
-is in [ARCHITECTURE.md](../../ARCHITECTURE.md#8-agent-sessions-one-boss-many-workers).
+is also in [ARCHITECTURE.md](../../ARCHITECTURE.md#8-agent-sessions-one-boss-many-workers).
+
+```mermaid
+flowchart TB
+  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, checks"]
+  B --> H1["helper agent: Sonnet<br/>small work"]
+  B --> H2["helper agent: Opus<br/>work that needs judgement"]
+  B <-- "notes and idle notices" --> W1["worker session<br/>Opus is the driver"]
+  B <-- "notes and idle notices" --> W2["worker session<br/>Opus is the driver"]
+  OP <--> W1
+  W1 --> C["Sonnet, effort high<br/>writes the code"]
+  C --> R["reviewers<br/>agy, Codex, Fable<br/>2 of 3 at the hard gate"]
+  R --> M([push, merge, deploy])
+```
+
+The same diagram is in `ARCHITECTURE.md`. Change both copies together.
 
 ### Task routing at a glance
 

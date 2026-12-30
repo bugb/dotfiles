@@ -282,6 +282,8 @@ flowchart TB
   R --> M([push, merge, deploy])
 ```
 
+The same diagram is in `.config/claude/README.md`. Change both copies together.
+
 The rules are in [`boss-session.md`](.config/claude/rules/boss-session.md) and
 [`task-routing.md`](.config/claude/rules/task-routing.md). The tier diagram is in
 [`.config/claude/README.md`](.config/claude/README.md#task-routing-at-a-glance).
