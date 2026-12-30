@@ -33,6 +33,22 @@ one of them coordinates the rest.
   `.config/claude/README.md`) and the tier diagram in
   `.config/claude/README.md`.
 
+## From a phone or away from the PC
+
+- The operator has many sessions on several machines, such as a home PC and
+  servers. In the Claude app on a phone, the operator opens only the boss
+  session. Remote Control must be on for it. One chat is enough.
+- The boss lists the sessions, reads their state, sends notes and reports the
+  result. The operator does not need to open each session.
+- Write reports for a small screen: the result first, short lines, and one list
+  of the items that need the operator.
+- Limits: the boss reaches only the sessions that `ListAgents` shows. These are
+  the sessions on this machine, and sessions on other machines only while Remote
+  Control is connected there. A note is not operator approval. An action that
+  needs the operator's explicit go still needs it, in the boss chat or in that
+  session. A slash command in a note does not run. The operator types it in that
+  session.
+
 ## How the boss works
 
 1. **Discover.** List the live sessions with `ListAgents`. Read the state file

@@ -154,6 +154,8 @@ only Claude Code understands.
 When several sessions run at the same time, one boss session coordinates the
 others. [`boss-session.md`](rules/boss-session.md) holds the rules. The diagram
 is also in [ARCHITECTURE.md](../../ARCHITECTURE.md#8-agent-sessions-one-boss-many-workers).
+From a phone or away from the PC, the operator talks only to the boss session,
+through the Claude app, and the boss manages the other sessions.
 
 ```mermaid
 flowchart TB

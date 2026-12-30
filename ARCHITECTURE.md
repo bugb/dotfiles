@@ -268,6 +268,8 @@ helpers. The operator opens the worker sessions, and each worker has one topic.
 In a worker, Opus is the driver and Sonnet writes the code. The reviewers are
 agy, Codex and Fable, and 2 of 3 must approve at the hard gate. The boss and the
 workers talk with notes and idle notices.
+From a phone or away from the PC, the operator talks only to the boss session,
+through the Claude app, and the boss manages the other sessions.
 
 ```mermaid
 flowchart TB
