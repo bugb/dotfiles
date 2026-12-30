@@ -18,16 +18,22 @@ one of them coordinates the rest.
 - **Boss session:** one only, on Claude Fable. It decides, plans, resolves
   conflicts and checks results.
 - **Boss helpers:** Sonnet for small work. Opus for work that needs judgement,
-  such as a plan draft or a long review read.
+  such as a plan draft or a long review read. The boss uses helpers only
+  sometimes, for small and short work.
 - **Worker sessions:** all other sessions, each with one topic. The operator
   opens them. The boss talks to them with notes and idle notices.
+- **Order of choice:** first give the task to a worker session that has the
+  topic. If none fits, ask the operator to open one. Use a helper agent in the
+  boss session only sometimes, for small and short work (a lookup, a docs edit,
+  a long read). Do not run many helpers. A worker session keeps its own context
+  and one topic, the operator can open and follow it, and the boss chat stays
+  small. Many helpers fill the boss chat and spend tokens.
 - A worker follows `task-routing.md`: Opus is the driver, Sonnet (effort high)
   writes the code. At the hard final gate, 2 of these 3 must approve: agy
   (Gemini 4 Neon), Codex and Claude Fable.
 - The boss does not write code and does not drive a code task. It gives the task
-  to a worker session and checks the result. If no worker fits and the boss
-  cannot open one, it starts an Opus helper that follows the same flow, or asks
-  the operator to open a session.
+  to a worker session and checks the result. If no worker fits, the boss asks
+  the operator to open a session. A helper is only for small and short work.
 - When the session layout or the review flow changes, update these in the same
   change: both copies of the sessions diagram (in `ARCHITECTURE.md` and in
   `.config/claude/README.md`) and the tier diagram in
@@ -81,7 +87,9 @@ A sent note is not a read note. Do not treat silence as agreement.
 
 ## Hard work for the boss, small work for a smaller model
 
-The boss session runs on the strongest model. Split your own work like this:
+The boss session runs on the strongest model. A task with its own topic goes to
+a worker session, and helpers stay few. Split the work that stays with the boss
+like this:
 
 - **Hard, keep it:** decisions, conflicts between sessions, plans, review of
   results, and anything about money or risk.
