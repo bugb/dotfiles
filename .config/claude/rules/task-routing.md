@@ -8,6 +8,7 @@ Applies to code changes. Give each task the smallest flow that is safe for it.
 ## Your role
 
 - **Main orchestrator:** a Claude Code session on Opus. Start code tasks there. It picks the tier, gives the code to a Sonnet agent, and calls Codex and agy for review.
+- **Boss session:** when one session coordinates the others (see `boss-session.md`), it runs on Claude Fable and does not drive code tasks. It gives each code task to a session on Opus, which is the driver.
 - **The operator gave you the task:** you are the driver. Pick the tier, then follow it.
 - **Another agent called you to review:** review only. Static read, no edits. Return APPROVE or CHANGES_REQUIRED. Each finding names `file:line`, what breaks, and the fix.
 - **Coder:** Claude Code writes all code, for now. A Codex or agy driver does not write the code itself. It gives the work to the Claude Code CLI (`claude -p`), then reviews the result.
@@ -53,7 +54,7 @@ In doubt, pick the higher tier. Name the tier in your first reply.
 1. **Plan:** Opus writes the plan first: the files, the contracts, and what would make the change wrong. The plan goes in the PR description.
 2. **Writer:** Sonnet (effort high) writes the PR in its own worktree. It runs the tests once before the PR and once before deploy, never between review rounds.
 3. **Review rounds: lower-tier flex pool.** Use whichever reviewer is available now: Gemini 4 Neon high (agy), Codex `gpt-6.1-sol` medium, or Claude Opus. One or two per round, independent, same brief, static read only. On money code, round 1 has at least one strong model.
-4. **Final gate:** APPROVE from at least 2 of the strongest models on the SAME head commit: Claude Fable, Claude Opus, Gemini 4 Neon xhigh (agy), Codex `gpt-6.3-astra` high. At least one of the two is not a Claude model, because Claude wrote the code. An approval on an older head counts only after that reviewer reads the delta.
+4. **Final gate:** APPROVE from 2 of these 3 on the SAME head commit: Claude Fable, Gemini 4 Neon xhigh (agy), Codex `gpt-6.3-astra` high. Two of the three always include one model that is not Claude, and Claude wrote the code. Opus drives the task, so Opus does not vote at the gate. If one of the three is not available, the other two must both approve. If two are not available, a fresh Opus reviewer can take one place, but one approval must still come from a model that is not Claude; say this in the report. An approval on an older head counts only after that reviewer reads the delta.
 
 ## 3. Move up a tier
 
