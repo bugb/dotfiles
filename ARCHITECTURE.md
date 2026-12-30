@@ -261,6 +261,31 @@ One visible consequence: `lazy-lock.json` lives in the repo, so updating plugins
 with `:Lazy` leaves the repo dirty. That is intended — commit it, and your other
 machines get the same revisions.
 
+## 8. Agent sessions: one boss, many workers
+
+One boss session on Claude Fable coordinates the work, with Sonnet and Opus
+helpers. The operator opens the worker sessions, and each worker has one topic.
+In a worker, Opus is the driver and Sonnet writes the code. The reviewers are
+agy, Codex and Fable, and 2 of 3 must approve at the hard gate. The boss and the
+workers talk with notes and idle notices.
+
+```mermaid
+flowchart TB
+  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, checks"]
+  B --> H1["helper agent: Sonnet<br/>small work"]
+  B --> H2["helper agent: Opus<br/>work that needs judgement"]
+  B <-- "notes and idle notices" --> W1["worker session<br/>Opus is the driver"]
+  B <-- "notes and idle notices" --> W2["worker session<br/>Opus is the driver"]
+  OP <--> W1
+  W1 --> C["Sonnet, effort high<br/>writes the code"]
+  C --> R["reviewers<br/>agy, Codex, Fable<br/>2 of 3 at the hard gate"]
+  R --> M([push, merge, deploy])
+```
+
+The rules are in [`boss-session.md`](.config/claude/rules/boss-session.md) and
+[`task-routing.md`](.config/claude/rules/task-routing.md). The tier diagram is in
+[`.config/claude/README.md`](.config/claude/README.md#task-routing-at-a-glance).
+
 ## See also
 
 - [`MAC.md`](MAC.md) — macOS specifics and what is not linked there

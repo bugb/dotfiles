@@ -53,7 +53,8 @@ Full detail, with diagrams: **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 ## Docs
 
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — the symlink model, the three shell
-  config layers, install flow, Neovim load order, how one repo serves two OSes
+  config layers, install flow, Neovim load order, how one repo serves two OSes,
+  agent sessions (one boss, many workers)
 - **[ISSUES.md](ISSUES.md)** — defects found in this config and how each was
   fixed, including the bootstrap deadlock and the Neovim 0.12 API removals
 - **[MAC.md](MAC.md)** — macOS specifics and what is deliberately not linked there
