@@ -139,7 +139,7 @@ loads, such as the reply writing style. `install.sh` links the folder to
 | --- | --- |
 | [`writing-style.md`](rules/writing-style.md) | The style of every direct reply |
 | [`task-routing.md`](rules/task-routing.md) | Sorts each code task into trivial, standard or hard, and sets the coder, the reviewers and the merge gate for each tier |
-| [`boss-session.md`](rules/boss-session.md) | How one session coordinates the others, and how a session answers its notes |
+| [`boss-session.md`](rules/boss-session.md) | How one session coordinates the others, how a session answers its notes, and the models of the boss, its helpers and the worker sessions |
 
 `task-routing.md` is also the global instruction file of the other coding
 agents. `install.sh` links it to `~/.codex/AGENTS.md` (Codex) and
@@ -148,6 +148,26 @@ three agents follow one flow. `sync.sh` adds the link when no `AGENTS.md` is
 there yet. `./install.sh --link-agents` replaces an `AGENTS.md` that is already
 there, and keeps the old file as a backup. Keep that file free of words that
 only Claude Code understands.
+
+### Sessions at a glance
+
+When several sessions run at the same time, one boss session coordinates the
+others. [`boss-session.md`](rules/boss-session.md) holds the rules.
+
+```mermaid
+flowchart TB
+  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, checks"]
+  B --> H1["helper agent: Sonnet<br/>small work"]
+  B --> H2["helper agent: Opus<br/>work that needs judgement"]
+  B <-- "notes and idle notices" --> W1["worker session<br/>Opus is the driver"]
+  B <-- "notes and idle notices" --> W2["worker session<br/>Opus is the driver"]
+  OP <--> W1
+  W1 --> C["Sonnet, effort high<br/>writes the code"]
+  C --> R["reviewers<br/>agy, Codex, Fable<br/>2 of 3 at the hard gate"]
+  R --> M([push, merge, deploy])
+```
+
+The second worker session uses the same flow; the tiers below say how much review each task gets.
 
 ### Task routing at a glance
 
@@ -170,7 +190,7 @@ flowchart LR
 
   subgraph HARD["HARD: money, auth, data, prod, publishing"]
     direction TB
-    C1["Opus writes the plan"] --> C2["Sonnet, effort high<br/>writes the PR"] --> C3["review rounds<br/>agy, Codex, Opus"] --> C4["final gate<br/>2 strong approvals<br/>on the same head<br/>at least 1 not Claude"] --> C5([push, merge and deploy])
+    C1["Opus writes the plan"] --> C2["Sonnet, effort high<br/>writes the PR"] --> C3["review rounds<br/>agy, Codex, Opus"] --> C4["final gate<br/>2 of 3 approve<br/>on the same head:<br/>Fable, agy, Codex"] --> C5([push, merge and deploy])
   end
 
   O --> TRIVIAL

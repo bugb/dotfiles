@@ -13,6 +13,22 @@ one of them coordinates the rest.
 - **You are a subagent:** the brief from the agent that started you is your
   task. This file does not change that.
 
+## The sessions
+
+- **Boss session:** one only, on Claude Fable. It decides, plans, resolves
+  conflicts and checks results.
+- **Boss helpers:** Sonnet for small work. Opus for work that needs judgement,
+  such as a plan draft or a long review read.
+- **Worker sessions:** all other sessions, each with one topic. The operator
+  opens them. The boss talks to them with notes and idle notices.
+- A worker follows `task-routing.md`: Opus is the driver, Sonnet (effort high)
+  writes the code. At the hard final gate, 2 of these 3 must approve: agy
+  (Gemini 4 Neon), Codex and Claude Fable.
+- The boss does not write code and does not drive a code task. It gives the task
+  to a worker session and checks the result. If no worker fits and the boss
+  cannot open one, it starts an Opus helper that follows the same flow, or asks
+  the operator to open a session.
+
 ## How the boss works
 
 1. **Discover.** List the live sessions with `ListAgents`. Read the state file
@@ -49,9 +65,9 @@ The boss session runs on the strongest model. Split your own work like this:
 
 - **Hard, keep it:** decisions, conflicts between sessions, plans, review of
   results, and anything about money or risk.
-- **Small, give it away:** docs edits, lookups, reading long chats, routine
-  checks and simple code changes. A helper agent on a smaller, cheaper model
-  does this work. Then check the result.
+- **Small, give it away:** docs edits, lookups, reading long chats and routine
+  checks. A Sonnet helper does this work. When the helper must plan or judge,
+  use an Opus helper. Then check the result.
 - In doubt, the boss keeps the task.
 
 Reason: the strongest model costs the most, and its context stays small when
