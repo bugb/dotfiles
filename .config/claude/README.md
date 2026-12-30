@@ -139,6 +139,7 @@ loads, such as the reply writing style. `install.sh` links the folder to
 | --- | --- |
 | [`writing-style.md`](rules/writing-style.md) | The style of every direct reply |
 | [`task-routing.md`](rules/task-routing.md) | Sorts each code task into trivial, standard or hard, and sets the coder, the reviewers and the merge gate for each tier |
+| [`boss-session.md`](rules/boss-session.md) | How one session coordinates the others, and how a session answers its notes |
 
 `task-routing.md` is also the global instruction file of the other coding
 agents. `install.sh` links it to `~/.codex/AGENTS.md` (Codex) and
