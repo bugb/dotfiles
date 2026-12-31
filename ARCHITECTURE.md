@@ -265,8 +265,8 @@ machines get the same revisions.
 
 One boss session on Claude Fable coordinates the work. The operator opens the
 worker sessions, and each worker has one topic. The boss gives tasks to worker
-sessions first, and it uses Sonnet or Opus helpers only sometimes, for small
-work.
+sessions first, and it uses helpers only sometimes: Sonnet for small work, Opus
+for harder work. All judgement stays with the boss.
 In a worker, Opus is the driver and Sonnet writes the code. The reviewers are
 agy, Codex and Fable, and 2 of 3 must approve at the hard gate. The boss and the
 workers talk with notes and idle notices.
@@ -275,9 +275,9 @@ through the Claude app, and the boss manages the other sessions.
 
 ```mermaid
 flowchart TB
-  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, checks"]
+  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, reviews<br/>(all judgement)"]
   B -. "sometimes, small work" .-> H1["helper agent: Sonnet<br/>small work"]
-  B -. "sometimes, small work" .-> H2["helper agent: Opus<br/>work that needs judgement"]
+  B -. "sometimes, harder work" .-> H2["helper agent: Opus<br/>harder work"]
   B <-- "tasks first: notes and idle notices" --> W1["worker session<br/>Opus is the driver"]
   B <-- "tasks first: notes and idle notices" --> W2["worker session<br/>Opus is the driver"]
   OP <--> W1

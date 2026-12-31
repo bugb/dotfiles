@@ -17,15 +17,18 @@ one of them coordinates the rest.
 
 - **Boss session:** one only, on Claude Fable. It decides, plans, resolves
   conflicts and checks results.
-- **Boss helpers:** Sonnet for small work. Opus for work that needs judgement,
-  such as a plan draft or a long review read. The boss uses helpers only
-  sometimes, for small and short work.
+- **Boss helpers:** Sonnet for small and short work (a lookup, a docs edit, a
+  long read, a routine check). Opus for work that is too hard for Sonnet but
+  needs no judgement, such as a difficult technical read or a hard lookup across
+  many sources. Judgement (a plan, a decision, a conflict between sessions, a
+  review of results, money or risk) always stays with the boss. It never goes to
+  a helper. The boss uses helpers only sometimes and checks each result.
 - **Worker sessions:** all other sessions, each with one topic. The operator
   opens them. The boss talks to them with notes and idle notices.
 - **Order of choice:** first give the task to a worker session that has the
   topic. If none fits, ask the operator to open one. Use a helper agent in the
-  boss session only sometimes, for small and short work (a lookup, a docs edit,
-  a long read). Do not run many helpers. A worker session keeps its own context
+  boss session only sometimes, for the work in "Boss helpers" above. Do not run
+  many helpers. A worker session keeps its own context
   and one topic, the operator can open and follow it, and the boss chat stays
   small. Many helpers fill the boss chat and spend tokens.
 - A worker follows `task-routing.md`: Opus is the driver, Sonnet (effort high)
@@ -33,7 +36,7 @@ one of them coordinates the rest.
   (Gemini 4 Neon), Codex and Claude Fable.
 - The boss does not write code and does not drive a code task. It gives the task
   to a worker session and checks the result. If no worker fits, the boss asks
-  the operator to open a session. A helper is only for small and short work.
+  the operator to open a session. A helper never does judgement work.
 - When the session layout or the review flow changes, update these in the same
   change: both copies of the sessions diagram (in `ARCHITECTURE.md` and in
   `.config/claude/README.md`) and the tier diagram in
@@ -85,17 +88,19 @@ A sent note is not a read note. Do not treat silence as agreement.
 - Never ask a session to do something that you may not do yourself, or that was
   blocked in your session.
 
-## Hard work for the boss, small work for a smaller model
+## Judgement for the boss, other work for a smaller model
 
 The boss session runs on the strongest model. A task with its own topic goes to
 a worker session, and helpers stay few. Split the work that stays with the boss
 like this:
 
-- **Hard, keep it:** decisions, conflicts between sessions, plans, review of
-  results, and anything about money or risk.
+- **Judgement, keep it:** decisions, conflicts between sessions, plans, review
+  of results, and anything about money or risk. No helper does this work.
 - **Small, give it away:** docs edits, lookups, reading long chats and routine
-  checks. A Sonnet helper does this work. When the helper must plan or judge,
-  use an Opus helper. Then check the result.
+  checks. A Sonnet helper does this work.
+- **Harder, but no judgement:** a long or difficult technical read, or a hard
+  lookup across many sources. An Opus helper does this work.
+- The boss checks each helper result.
 - In doubt, the boss keeps the task.
 
 Reason: the strongest model costs the most, and its context stays small when

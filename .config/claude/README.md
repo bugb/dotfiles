@@ -157,13 +157,14 @@ is also in [ARCHITECTURE.md](../../ARCHITECTURE.md#8-agent-sessions-one-boss-man
 From a phone or away from the PC, the operator talks only to the boss session,
 through the Claude app, and the boss manages the other sessions.
 The boss gives tasks to worker sessions first, and it uses helpers only
-sometimes, for small work.
+sometimes: Sonnet for small work, Opus for harder work. All judgement stays with
+the boss.
 
 ```mermaid
 flowchart TB
-  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, checks"]
+  OP([operator]) <--> B["boss session<br/>Claude Fable<br/>decides, plans, reviews<br/>(all judgement)"]
   B -. "sometimes, small work" .-> H1["helper agent: Sonnet<br/>small work"]
-  B -. "sometimes, small work" .-> H2["helper agent: Opus<br/>work that needs judgement"]
+  B -. "sometimes, harder work" .-> H2["helper agent: Opus<br/>harder work"]
   B <-- "tasks first: notes and idle notices" --> W1["worker session<br/>Opus is the driver"]
   B <-- "tasks first: notes and idle notices" --> W2["worker session<br/>Opus is the driver"]
   OP <--> W1
